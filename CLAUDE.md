@@ -22,9 +22,8 @@ xcodebuild -project TransCube.xcodeproj -scheme TransCube -configuration Debug b
 
 ### Testing
 ```bash
-make test              # Run all tests
-make test-unit         # Run unit tests only
-make test-ui           # Run UI tests only
+make test              # Run unit tests
+make test-unit         # Run unit tests
 
 # Run a single test
 xcodebuild -project TransCube.xcodeproj -scheme TransCubeTests test -only-testing:TransCubeTests/SpecificTestClass/testMethod
@@ -91,7 +90,7 @@ make install-deps     # Install swiftformat via Homebrew
 ### Navigation Flow
 - Back button in VideoDetailView navigates to video's channel
 - Bookmark button in toolbar (UI only, no persistence yet)
-- Search field in sidebar (UI only, implementation pending)
+- Search functionality in VideoListView filters by title and channel
 
 ### Build Configuration
 - Bundle ID: `design.boringboring.TransCube`
@@ -121,5 +120,4 @@ Views/
 
 ### Testing Approach
 - Swift Testing framework (`@Test` attribute) for unit tests
-- XCTest for UI tests
 - Import with `@testable import TransCube`

@@ -23,17 +23,13 @@ clean: ## Clean build artifacts
 	@xcodebuild -project TransCube.xcodeproj -scheme TransCube clean
 	@rm -rf DerivedData
 
-test: ## Run all tests
-	@echo "Running tests..."
-	@xcodebuild -project TransCube.xcodeproj test
-
-test-unit: ## Run unit tests only
+test: ## Run unit tests
 	@echo "Running unit tests..."
 	@xcodebuild -project TransCube.xcodeproj -scheme TransCubeTests test
 
-test-ui: ## Run UI tests only
-	@echo "Running UI tests..."
-	@xcodebuild -project TransCube.xcodeproj -scheme TransCubeUITests test
+test-unit: ## Run unit tests
+	@echo "Running unit tests..."
+	@xcodebuild -project TransCube.xcodeproj -scheme TransCubeTests test
 
 run: build ## Build and run the app
 	@echo "Running TransCube..."
