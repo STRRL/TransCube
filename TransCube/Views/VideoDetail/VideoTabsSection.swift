@@ -12,32 +12,38 @@ struct VideoTabsSection: View {
     @Binding var selectedTab: DetailTab
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Picker("Detail Tab", selection: $selectedTab) {
+        VStack(alignment: .leading, spacing: 16) {
+            // Native macOS segmented control style - full width
+            Picker("", selection: $selectedTab) {
                 ForEach(DetailTab.allCases, id: \.self) { tab in
-                    Label(tab.rawValue, systemImage: tab.icon)
+                    Text(tab.rawValue)
                         .tag(tab)
                 }
             }
             .pickerStyle(.segmented)
-            .padding(.horizontal)
-            .padding(.bottom)
+            .labelsHidden()
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 20)
+            .padding(.top, 16)
 
-            Group {
-                switch selectedTab {
-                case .transcript:
-                    TranscriptView(transcript: video.transcript)
-                case .summary:
-                    SummaryView(summary: video.summary)
-                case .notes:
-                    NotesView()
+            // Tab content with GroupBox styling
+            GroupBox {
+                Group {
+                    switch selectedTab {
+                    case .about:
+                        AboutView(video: video)
+                    case .transcript:
+                        TranscriptView(transcript: video.transcript)
+                    case .summary:
+                        SummaryView(summary: video.summary)
+                    case .chats:
+                        ChatsView(video: video)
+                    }
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
-            .padding()
-            .background(Color(NSColor.controlBackgroundColor))
-            .cornerRadius(8)
-            .padding(.horizontal)
-            .padding(.bottom)
+            .padding(.horizontal, 20)
+            .padding(.bottom, 20)
         }
     }
 }

@@ -11,7 +11,7 @@ struct VideoDetailView: View {
     let video: Video
     @Binding var selectedItem: NavigationItem?
     @ObservedObject var videoStore: VideoStore
-    @State private var selectedTab: DetailTab = .transcript
+    @State private var selectedTab: DetailTab = .about
     @State private var isPlaying = false
     @State private var currentTime: Double = 0
     @State private var totalTime: Double = 100
