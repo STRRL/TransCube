@@ -8,14 +8,15 @@
 import SwiftUI
 
 struct ContentView: View {
-    @StateObject private var videoStore = VideoStore()
-    @State private var selectedItem: NavigationItem? = .allVideos
+    @StateObject private var viewModel = TransCubeViewModel()
 
     var body: some View {
         NavigationSplitView {
-            SidebarView(selectedItem: $selectedItem, videoStore: videoStore)
+            SidebarView(selectedItem: $viewModel.selectedItem, videoStore: viewModel.store)
+                .environmentObject(viewModel)
         } detail: {
-            DetailView(selectedItem: $selectedItem, videoStore: videoStore)
+            DetailView(selectedItem: $viewModel.selectedItem, videoStore: viewModel.store)
+                .environmentObject(viewModel)
         }
         .navigationSplitViewStyle(.balanced)
     }

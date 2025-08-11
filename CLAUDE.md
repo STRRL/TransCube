@@ -41,8 +41,15 @@ make install-deps     # Install swiftformat via Homebrew
 ### Data Layer
 **Models.swift**
 - `Video`: Core model with title, channel, duration, URLs, transcript, summary
-- `VideoStore`: ObservableObject managing video collection, persistence via UserDefaults
+- `VideoStore`: ObservableObject managing video collection, clean data layer without mock data
 - Channel-based organization (videos grouped by channel/creator)
+
+### ViewModel Layer
+**TransCubeViewModel.swift**
+- `TransCubeViewModel`: Central ViewModel containing `VideoStore` and `selectedItem`
+- Mock data initialization in ViewModel's `loadMockData()` method
+- Injected as `@EnvironmentObject` from ContentView to all child views
+- **IMPORTANT**: When updating Views or ViewModels, both must be synchronized to maintain consistency
 
 ### Navigation System
 **NavigationItem enum** defines all navigation states:
@@ -63,9 +70,12 @@ make install-deps     # Install swiftformat via Homebrew
 - `AddNewVideoView` → Modal for adding videos
 
 ### State Management
-- **Central State**: `VideoStore` as `@StateObject` in ContentView
-- **Passed Explicitly**: VideoStore passed as `@ObservedObject` (not via environment)
-- **Navigation State**: `selectedItem: NavigationItem?` binding throughout views
+- **Central ViewModel**: `TransCubeViewModel` as `@StateObject` in ContentView
+- **Environment Injection**: ViewModel injected via `.environmentObject(viewModel)`
+- **Dual Access Pattern**: 
+  - VideoStore still passed explicitly as `@ObservedObject` for compatibility
+  - ViewModel available via `@EnvironmentObject` for direct access
+- **Navigation State**: `selectedItem: NavigationItem?` managed in ViewModel
 - **Local UI State**: `@State` for search, view modes, expansion states
 
 ### UI Patterns
@@ -78,9 +88,8 @@ make install-deps     # Install swiftformat via Homebrew
 ## Key Implementation Details
 
 ### Persistence
-- UserDefaults-based storage with JSON encoding
-- Key: `"TransCube.Videos"`
-- Mock data loads automatically if storage is empty
+- Persistent storage for videos (implementation TBD)
+- Mock data loads from ViewModel on initialization
 
 ### Video Organization
 - Primary organization by **channel** (content creator)
@@ -104,18 +113,27 @@ make install-deps     # Install swiftformat via Homebrew
 ### Adding New Features
 1. Update `NavigationItem` enum if new navigation state needed
 2. Add case handling in `DetailView`
-3. Update `VideoStore` for data management
-4. Create view components in appropriate folder
+3. Update `TransCubeViewModel` for state management
+4. Update `VideoStore` for data operations
+5. Create view components in appropriate folder
+6. **Synchronize View and ViewModel changes** - ensure both are updated together
 
-### View Organization
+### Project Structure
 ```
-Views/
-├── VideoCard/      # Reusable card components
-├── VideoList/      # List and grid layouts
-├── VideoDetail/    # Detail view with tabs
-├── AddVideo/       # Video addition workflow
-├── Sidebar/        # Navigation sidebar
-└── Shared/         # Common components (NavigationItem, EmptyStateView)
+TransCube/
+├── Models.swift           # Data models (Video, VideoStore)
+├── ViewModels/
+│   └── TransCubeViewModel.swift  # Central ViewModel with mock data
+├── Views/
+│   ├── ContentView.swift  # Root view with ViewModel initialization
+│   ├── DetailView.swift   # Main detail routing view
+│   ├── VideoCard/         # Reusable card components
+│   ├── VideoList/         # List and grid layouts
+│   ├── VideoDetail/       # Detail view with tabs
+│   ├── AddVideo/          # Video addition workflow
+│   ├── Sidebar/           # Navigation sidebar
+│   └── Shared/            # Common components (NavigationItem, EmptyStateView)
+└── TransCubeApp.swift     # App entry point
 ```
 
 ### Testing Approach
