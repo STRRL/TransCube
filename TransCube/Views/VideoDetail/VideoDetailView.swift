@@ -10,6 +10,7 @@ import SwiftUI
 struct VideoDetailView: View {
     let video: Video
     @Binding var selectedItem: NavigationItem?
+    @ObservedObject var videoStore: VideoStore
     @State private var selectedTab: DetailTab = .transcript
     @State private var isPlaying = false
     @State private var currentTime: Double = 0
@@ -40,7 +41,7 @@ struct VideoDetailView: View {
         .toolbar {
             ToolbarItem(placement: .navigation) {
                 Button(action: {
-                    selectedItem = .category(video.category)
+                    selectedItem = .channel(video.channel)
                 }) {
                     Image(systemName: "chevron.left")
                 }
@@ -60,6 +61,14 @@ struct VideoDetailView: View {
 }
 
 #Preview {
-    VideoDetailView(video: Video.mockVideos[0], selectedItem: .constant(.video(Video.mockVideos[0])))
+    let videoStore = VideoStore()
+    let video = videoStore.videos.first ?? Video(
+        title: "Sample Video",
+        channel: "Sample Channel",
+        duration: "10:00",
+        thumbnailURL: "",
+        videoURL: "",
+    )
+    return VideoDetailView(video: video, selectedItem: .constant(.video(video)), videoStore: videoStore)
         .frame(width: 900, height: 800)
 }

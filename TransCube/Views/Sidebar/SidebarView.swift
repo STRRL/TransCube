@@ -11,6 +11,7 @@ struct SidebarView: View {
     @Binding var selectedItem: NavigationItem?
     @ObservedObject var videoStore: VideoStore
     @State private var searchText = ""
+    @State private var isChannelsExpanded = true
 
     var body: some View {
         VStack(spacing: 0) {
@@ -18,7 +19,7 @@ struct SidebarView: View {
                 Image(systemName: "magnifyingglass")
                     .foregroundColor(.secondary)
                     .font(.system(size: 14))
-                
+
                 TextField("Search", text: $searchText)
                     .textFieldStyle(.plain)
             }
@@ -28,7 +29,7 @@ struct SidebarView: View {
             .cornerRadius(6)
             .overlay(
                 RoundedRectangle(cornerRadius: 6)
-                    .stroke(Color(NSColor.separatorColor), lineWidth: 0.5)
+                    .stroke(Color(NSColor.separatorColor), lineWidth: 0.5),
             )
             .padding(12)
 
@@ -44,19 +45,32 @@ struct SidebarView: View {
                     .padding(.vertical, 4)
                 }
 
-                NavigationLink(value: NavigationItem.category(.all)) {
-                    Label("All Videos", systemImage: "square.grid.2x2")
-                        .badge(videoStore.videos.count)
+                NavigationLink(value: NavigationItem.allVideos) {
+                    HStack {
+                        Text("All Videos")
+                        Spacer()
+                        Text("\(videoStore.videos.count)")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    }
                 }
                 .padding(.vertical, 2)
 
-                Section("Categories") {
-                    ForEach(VideoCategory.allCases.filter { $0 != .all }) { category in
-                        NavigationLink(value: NavigationItem.category(category)) {
-                            Label(category.rawValue, systemImage: category.icon)
-                                .badge(videoStore.videos.count(where: { $0.category == category }))
+                Section(isExpanded: $isChannelsExpanded) {
+                    ForEach(videoStore.allChannels, id: \.self) { channel in
+                        NavigationLink(value: NavigationItem.channel(channel)) {
+                            HStack {
+                                Text(channel)
+                                Spacer()
+                                Text("\(videoStore.videosForChannel(channel).count)")
+                                    .font(.caption)
+                                    .foregroundColor(.secondary)
+                            }
                         }
                     }
+                } header: {
+                    Text("By Channel")
+                        .font(.headline)
                 }
             }
             .listStyle(.sidebar)
@@ -68,7 +82,7 @@ struct SidebarView: View {
 #Preview {
     NavigationSplitView {
         SidebarView(
-            selectedItem: .constant(.category(.all)),
+            selectedItem: .constant(.allVideos),
             videoStore: VideoStore(),
         )
     } detail: {

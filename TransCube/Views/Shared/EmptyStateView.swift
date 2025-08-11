@@ -13,7 +13,7 @@ struct EmptyStateView: View {
             Image(systemName: "play.rectangle")
                 .font(.system(size: 80))
                 .foregroundColor(.secondary)
-            Text("Select a category or video")
+            Text("Select a channel or video")
                 .font(.title2)
                 .foregroundColor(.secondary)
             Text("Choose from the sidebar to get started")

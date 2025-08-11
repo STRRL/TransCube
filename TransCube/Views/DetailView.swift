@@ -17,10 +17,12 @@ struct DetailView: View {
                 switch selectedItem {
                 case .addNew:
                     AddNewVideoView(videoStore: videoStore)
-                case let .category(category):
-                    VideoListView(category: category, videoStore: videoStore, selectedItem: $selectedItem)
+                case .allVideos:
+                    VideoListView(channel: nil, videoStore: videoStore, selectedItem: $selectedItem)
+                case let .channel(channelName):
+                    VideoListView(channel: channelName, videoStore: videoStore, selectedItem: $selectedItem)
                 case let .video(video):
-                    VideoDetailView(video: video, selectedItem: $selectedItem)
+                    VideoDetailView(video: video, selectedItem: $selectedItem, videoStore: videoStore)
                 }
             } else {
                 EmptyStateView()

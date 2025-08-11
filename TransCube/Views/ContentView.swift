@@ -9,7 +9,7 @@ import SwiftUI
 
 struct ContentView: View {
     @StateObject private var videoStore = VideoStore()
-    @State private var selectedItem: NavigationItem? = .category(.all)
+    @State private var selectedItem: NavigationItem? = .allVideos
 
     var body: some View {
         NavigationSplitView {

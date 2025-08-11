@@ -25,10 +25,6 @@ struct VideoInfoSection: View {
                     .font(.subheadline)
                     .foregroundColor(.secondary)
 
-                Label(video.category.rawValue, systemImage: video.category.icon)
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
-
                 Spacer()
             }
         }

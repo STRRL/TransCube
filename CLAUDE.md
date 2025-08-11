@@ -3,7 +3,7 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Project Overview
-TransCube is a macOS SwiftUI video management application for organizing, transcribing, and taking notes on video content. Built with Xcode 16 targeting macOS 26.0+, using modern Swift concurrency and the new Swift Testing framework.
+TransCube is a macOS SwiftUI video management application for organizing, transcribing, and taking notes on video content. Built with Xcode 16 targeting macOS 26.0+.
 
 ## Essential Commands
 
@@ -14,87 +14,112 @@ make build              # Build debug version
 make build-release      # Build release version
 make run               # Build and run the app
 make clean             # Clean build artifacts
+make open              # Open in Xcode
 
 # Direct Xcode commands
 xcodebuild -project TransCube.xcodeproj -scheme TransCube -configuration Debug build
-./DerivedData/TransCube/Build/Products/Debug/TransCube.app/Contents/MacOS/TransCube
 ```
 
 ### Testing
 ```bash
-# Run all tests
-make test
-
-# Run specific test suites
-make test-unit         # Swift Testing framework tests
-make test-ui           # XCTest UI tests
+make test              # Run all tests
+make test-unit         # Run unit tests only
+make test-ui           # Run UI tests only
 
 # Run a single test
 xcodebuild -project TransCube.xcodeproj -scheme TransCubeTests test -only-testing:TransCubeTests/SpecificTestClass/testMethod
 ```
 
-### Code Formatting
+### Code Quality
 ```bash
-make format            # Format all Swift files with swiftformat
+make format            # Format Swift code with swiftformat
 make lint             # Check formatting without changes
+make install-deps     # Install swiftformat via Homebrew
 ```
 
 ## Architecture
 
-### Core Components
+### Data Layer
+**Models.swift**
+- `Video`: Core model with title, channel, duration, URLs, transcript, summary
+- `VideoStore`: ObservableObject managing video collection, persistence via UserDefaults
+- Channel-based organization (videos grouped by channel/creator)
 
-**Data Layer (`Models.swift`)**
-- `Video`: Core data model with properties for title, channel, duration, URLs, category, transcript, and summary
-- `VideoCategory`: Enum for categorizing videos (tech, news, culture, geography, science, education)
-- `VideoStore`: ObservableObject managing video collection and filtering, shared across views via @EnvironmentObject
+### Navigation System
+**NavigationItem enum** defines all navigation states:
+- `.allVideos` - Shows all videos
+- `.channel(String)` - Shows videos from specific channel
+- `.video(Video)` - Shows video detail view
+- `.addNew` - Shows add video modal
 
-**View Architecture**
-The app uses a three-column layout pattern:
-1. **Sidebar** (`SidebarView`): Category navigation with icons
-2. **Content List** (`VideoListView`): Grid/list view of filtered videos
-3. **Detail View** (`VideoDetailView`): Video player, metadata, transcript, summary, and notes
+### View Architecture
+**Two-pane layout** with NavigationSplitView:
+1. **Sidebar** (`SidebarView`): Search, "All Videos", collapsible "By Channel" section
+2. **Detail** (`DetailView`): Routes to appropriate view based on NavigationItem
 
 **Key View Hierarchies:**
-- `ContentView` → Main container with NavigationSplitView
-- `VideoListLayoutView` → Handles view mode switching (grid/list)
-- `VideoDetailView` → Tab-based detail view with player, transcript, summary, notes
-- `AddNewVideoView` → Modal sheet for adding new videos
+- `ContentView` → Root container with NavigationSplitView
+- `VideoListView` → Grid/list toggle for video browsing
+- `VideoDetailView` → Tabbed interface (Transcript, Summary, Notes)
+- `AddNewVideoView` → Modal for adding videos
 
 ### State Management
-- Uses SwiftUI's `@StateObject` for VideoStore initialization in ContentView
-- `@EnvironmentObject` for accessing VideoStore in child views
-- `@State` for local view state (selection, view modes, sheet presentation)
-- Navigation state managed via `selectedVideo` binding
+- **Central State**: `VideoStore` as `@StateObject` in ContentView
+- **Passed Explicitly**: VideoStore passed as `@ObservedObject` (not via environment)
+- **Navigation State**: `selectedItem: NavigationItem?` binding throughout views
+- **Local UI State**: `@State` for search, view modes, expansion states
 
-### Window Configuration
-- Unified toolbar style with hidden title bar
-- Custom window styling in `TransCubeApp.swift`
+### UI Patterns
+- **Collapsible sections**: "By Channel" with chevron indicators
+- **View modes**: Grid/List toggle in VideoListView
+- **Modal presentation**: Sheets for adding videos
+- **Unified toolbar**: Hidden title bar, modern macOS styling
+- **System colors**: Uses NSColor for proper dark/light mode support
 
 ## Key Implementation Details
 
-### Testing
-- **Unit Tests**: Use Swift Testing framework with `@Test` attribute
-- **UI Tests**: Use XCTest framework for integration testing
-- Import test target with `@testable import TransCube`
+### Persistence
+- UserDefaults-based storage with JSON encoding
+- Key: `"TransCube.Videos"`
+- Mock data loads automatically if storage is empty
 
-### Security & Sandboxing
-- App Sandbox enabled with readonly file access
-- Hardened Runtime for enhanced security
-- Development Team ID: J37U7L93HG
+### Video Organization
+- Primary organization by **channel** (content creator)
+- Dynamic channel extraction from video data
+- Badge counts show videos per channel
+
+### Navigation Flow
+- Back button in VideoDetailView navigates to video's channel
+- Bookmark button in toolbar (UI only, no persistence yet)
+- Search field in sidebar (UI only, implementation pending)
+
+### Build Configuration
+- Bundle ID: `design.boringboring.TransCube`
+- Target: macOS 26.0+
+- Swift 5.0 with concurrency
+- App Sandbox enabled
+- Development Team: J37U7L93HG
+
+## Development Workflow
+
+### Adding New Features
+1. Update `NavigationItem` enum if new navigation state needed
+2. Add case handling in `DetailView`
+3. Update `VideoStore` for data management
+4. Create view components in appropriate folder
 
 ### View Organization
 ```
 Views/
-├── VideoCard/          # Card-based video display components
-├── VideoList/          # List and grid layouts
-├── VideoDetail/        # Detail view with tabs
-├── AddVideo/          # Video addition workflow
-├── Sidebar/           # Category navigation
-└── Shared/            # Reusable components
+├── VideoCard/      # Reusable card components
+├── VideoList/      # List and grid layouts
+├── VideoDetail/    # Detail view with tabs
+├── AddVideo/       # Video addition workflow
+├── Sidebar/        # Navigation sidebar
+└── Shared/         # Common components (NavigationItem, EmptyStateView)
 ```
 
-## Build Configuration
-- Bundle ID: design.boringboring.TransCube
-- Target Platform: macOS 26.0+
-- Swift Version: 5.0 with concurrency features
-- Modern Swift features: MainActor isolation, approachable concurrency
+### Testing Approach
+- Swift Testing framework (`@Test` attribute) for unit tests
+- XCTest for UI tests
+- Import with `@testable import TransCube`

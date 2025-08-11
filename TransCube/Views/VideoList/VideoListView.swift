@@ -8,19 +8,23 @@
 import SwiftUI
 
 struct VideoListView: View {
-    let category: VideoCategory
+    let channel: String?
     @ObservedObject var videoStore: VideoStore
     @Binding var selectedItem: NavigationItem?
     @State private var searchText = ""
     @State private var viewMode: ViewMode = .grid
 
+    var displayTitle: String {
+        channel ?? "All Videos"
+    }
+
     var filteredVideos: [Video] {
-        let categoryVideos = category == .all ? videoStore.videos : videoStore.videos.filter { $0.category == category }
+        let channelVideos = channel == nil ? videoStore.videos : videoStore.videosForChannel(channel!)
 
         if searchText.isEmpty {
-            return categoryVideos
+            return channelVideos
         }
-        return categoryVideos.filter { video in
+        return channelVideos.filter { video in
             video.title.localizedCaseInsensitiveContains(searchText) ||
                 video.channel.localizedCaseInsensitiveContains(searchText)
         }
@@ -58,6 +62,6 @@ struct VideoListView: View {
 }
 
 #Preview {
-    VideoListView(category: .all, videoStore: VideoStore(), selectedItem: .constant(.category(.all)))
+    VideoListView(channel: nil, videoStore: VideoStore(), selectedItem: .constant(.allVideos))
         .frame(width: 900, height: 700)
 }
