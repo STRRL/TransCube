@@ -16,6 +16,8 @@ struct VideoDetailView: View {
     @State private var currentTime: Double = 0
     @State private var totalTime: Double = 100
     @State private var isBookmarked = false
+    @State private var isInspectorVisible = true
+    @EnvironmentObject var viewModel: TransCubeViewModel
 
     var body: some View {
         ScrollView {
@@ -38,7 +40,13 @@ struct VideoDetailView: View {
             }
         }
         .background(Color(NSColor.windowBackgroundColor))
+        .inspector(isPresented: $isInspectorVisible) {
+            InspectorView()
+                .environmentObject(viewModel)
+                .inspectorColumnWidth(min: 200, ideal: 300, max: 400)
+        }
         .toolbar {
+            ToolbarSpacer()
             ToolbarItem(placement: .navigation) {
                 Button(action: {
                     selectedItem = .channel(video.channel)
@@ -56,19 +64,43 @@ struct VideoDetailView: View {
                 }
                 .help(isBookmarked ? "Remove Bookmark" : "Add Bookmark")
             }
+
+            ToolbarItem(placement: .primaryAction) {
+                Button(action: {
+                    // Share action
+                }) {
+                    Image(systemName: "square.and.arrow.up")
+                }
+                .help("Share")
+            }
+
+            ToolbarItem(placement: .primaryAction) {
+                Button(action: {
+                    withAnimation {
+                        isInspectorVisible.toggle()
+                    }
+                }) {
+                    Image(systemName: "sidebar.right")
+                }
+                .help(isInspectorVisible ? "Hide Inspector" : "Show Inspector")
+            }
         }
     }
 }
 
 #Preview {
-    let videoStore = VideoStore()
-    let video = videoStore.videos.first ?? Video(
+    let viewModel = TransCubeViewModel()
+    let video = viewModel.store.videos.first ?? Video(
         title: "Sample Video",
         channel: "Sample Channel",
         duration: "10:00",
         thumbnailURL: "",
         videoURL: "",
+        addedDate: Date(),
+        transcript: "Sample transcript",
+        summary: "Sample summary",
     )
-    return VideoDetailView(video: video, selectedItem: .constant(.video(video)), videoStore: videoStore)
+    return VideoDetailView(video: video, selectedItem: .constant(.video(video)), videoStore: viewModel.store)
+        .environmentObject(viewModel)
         .frame(width: 900, height: 800)
 }

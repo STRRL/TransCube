@@ -26,22 +26,18 @@ struct VideoTabsSection: View {
             .padding(.horizontal, 20)
             .padding(.top, 16)
 
-            // Tab content with GroupBox styling
-            GroupBox {
-                Group {
-                    switch selectedTab {
-                    case .about:
-                        AboutView(video: video)
-                    case .transcript:
-                        TranscriptView(transcript: video.transcript)
-                    case .summary:
-                        SummaryView(summary: video.summary)
-                    case .chats:
-                        ChatsView(video: video)
-                    }
+            // Tab content without background
+            Group {
+                switch selectedTab {
+                case .about:
+                    AboutView(video: video)
+                case .summary:
+                    SummaryView(summary: video.summary)
+                case .transcript:
+                    TranscriptView(transcript: video.transcript)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .padding(.horizontal, 20)
             .padding(.bottom, 20)
         }

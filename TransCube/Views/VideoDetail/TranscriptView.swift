@@ -12,18 +12,8 @@ struct TranscriptView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 15) {
-            HStack {
-                Text("Transcript")
-                    .font(.headline)
-
-                Spacer()
-
-                Button(action: {}) {
-                    Label("Copy", systemImage: "doc.on.doc")
-                }
-                .buttonStyle(.bordered)
-                .controlSize(.small)
-            }
+            Text("Transcript")
+                .font(.headline)
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {

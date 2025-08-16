@@ -9,16 +9,14 @@ import Foundation
 
 enum DetailTab: String, CaseIterable {
     case about = "About"
-    case transcript = "Transcript"
     case summary = "Summary"
-    case chats = "Chats"
+    case transcript = "Transcript"
 
     var icon: String {
         switch self {
         case .about: "info.circle"
-        case .transcript: "text.alignleft"
         case .summary: "doc.text"
-        case .chats: "bubble.left.and.bubble.right"
+        case .transcript: "text.alignleft"
         }
     }
 }

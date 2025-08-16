@@ -9,9 +9,10 @@ import SwiftUI
 
 struct ContentView: View {
     @StateObject private var viewModel = TransCubeViewModel()
+    @State private var columnVisibility = NavigationSplitViewVisibility.all
 
     var body: some View {
-        NavigationSplitView {
+        NavigationSplitView(columnVisibility: $columnVisibility) {
             SidebarView(selectedItem: $viewModel.selectedItem, videoStore: viewModel.store)
                 .environmentObject(viewModel)
         } detail: {

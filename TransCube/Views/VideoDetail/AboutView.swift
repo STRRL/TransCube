@@ -11,103 +11,18 @@ struct AboutView: View {
     let video: Video
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            // Video Title and Channel
-            VStack(alignment: .leading, spacing: 8) {
-                Text(video.title)
-                    .font(.title2)
-                    .fontWeight(.semibold)
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Description")
+                .font(.headline)
 
-                HStack {
-                    Text(video.channel)
-                        .font(.subheadline)
-                        .foregroundColor(.secondary)
-
-                    Text("•")
-                        .foregroundColor(.secondary)
-
-                    Text(formatDuration(video.duration))
-                        .font(.subheadline)
-                        .foregroundColor(.secondary)
-                }
-            }
-
-            Divider()
-
-            // Video Information
-            VStack(alignment: .leading, spacing: 16) {
-                InfoRow(label: "Channel", value: video.channel)
-                InfoRow(label: "Duration", value: video.duration)
-                InfoRow(label: "Added", value: formatDate(video.addedDate))
-                InfoRow(label: "Video URL", value: video.videoURL, isLink: true)
-            }
-
-            Divider()
-
-            // Description/Summary
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Description")
-                    .font(.headline)
-
-                Text(video.summary.isEmpty ? "No description available." : video.summary)
-                    .font(.body)
-                    .foregroundColor(.secondary)
-                    .lineSpacing(4)
-            }
-
-            Spacer()
-        }
-    }
-
-    private func formatDuration(_ duration: String) -> String {
-        // Convert duration to more readable format if needed
-        duration
-    }
-
-    private func formatDate(_ date: Date) -> String {
-        let formatter = DateFormatter()
-        formatter.dateStyle = .medium
-        formatter.timeStyle = .short
-        return formatter.string(from: date)
-    }
-}
-
-struct InfoRow: View {
-    let label: String
-    let value: String
-    var isLink: Bool = false
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Text(label)
-                .font(.system(size: 13))
+            Text(video.summary.isEmpty ? "No description available." : video.summary)
+                .font(.body)
                 .foregroundColor(.secondary)
-                .frame(width: 80, alignment: .leading)
-
-            if isLink {
-                Link(destination: URL(string: value) ?? URL(string: "https://example.com")!) {
-                    Text(value)
-                        .font(.system(size: 13))
-                        .foregroundColor(.accentColor)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
-                }
-                .buttonStyle(.plain)
-                .onHover { hovering in
-                    if hovering {
-                        NSCursor.pointingHand.push()
-                    } else {
-                        NSCursor.pop()
-                    }
-                }
-            } else {
-                Text(value)
-                    .font(.system(size: 13))
-                    .foregroundColor(.primary)
-            }
+                .lineSpacing(4)
 
             Spacer()
         }
+        .padding(.top, 8)
     }
 }
 
