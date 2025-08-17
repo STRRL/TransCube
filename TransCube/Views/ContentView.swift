@@ -13,10 +13,10 @@ struct ContentView: View {
 
     var body: some View {
         NavigationSplitView(columnVisibility: $columnVisibility) {
-            SidebarView(selectedItem: $viewModel.selectedItem, videoStore: viewModel.store)
+            SidebarView()
                 .environmentObject(viewModel)
         } detail: {
-            DetailView(selectedItem: $viewModel.selectedItem, videoStore: viewModel.store)
+            DetailView()
                 .environmentObject(viewModel)
         }
         .navigationSplitViewStyle(.balanced)

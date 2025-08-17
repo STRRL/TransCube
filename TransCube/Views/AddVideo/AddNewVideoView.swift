@@ -8,14 +8,7 @@
 import SwiftUI
 
 struct AddNewVideoView: View {
-    @ObservedObject var videoStore: VideoStore
-    @State private var youtubeURL = ""
-    @State private var isProcessing = false
-    @State private var showMetadata = false
-    @State private var videoTitle = ""
-    @State private var videoChannel = ""
-    @State private var videoDuration = ""
-    @State private var videoDescription = ""
+    @EnvironmentObject var viewModel: TransCubeViewModel
 
     var body: some View {
         ScrollView {
@@ -23,19 +16,19 @@ struct AddNewVideoView: View {
                 AddVideoHeaderView()
 
                 URLInputSection(
-                    youtubeURL: $youtubeURL,
-                    isProcessing: isProcessing,
-                    onFetch: fetchMetadata,
+                    youtubeURL: $viewModel.currentVideo.url,
+                    isProcessing: viewModel.currentVideo.isProcessing,
+                    onFetch: { viewModel.fetchVideoMetadata() },
                 )
 
-                if showMetadata {
+                if viewModel.currentVideo.showMetadata {
                     VideoMetadataSection(
-                        title: videoTitle,
-                        channel: videoChannel,
-                        duration: videoDuration,
-                        description: videoDescription,
-                        onDownload: downloadVideo,
-                        onCancel: resetForm,
+                        title: viewModel.currentVideo.title,
+                        channel: viewModel.currentVideo.channel,
+                        duration: viewModel.currentVideo.duration,
+                        description: viewModel.currentVideo.description,
+                        onDownload: { viewModel.downloadVideo() },
+                        onCancel: { viewModel.resetAddVideoForm() },
                     )
                     .transition(.asymmetric(
                         insertion: .move(edge: .top).combined(with: .opacity),
@@ -48,38 +41,12 @@ struct AddNewVideoView: View {
             .padding(30)
             .frame(maxWidth: 800, alignment: .leading)
         }
-        .animation(.easeInOut, value: showMetadata)
-    }
-
-    private func fetchMetadata() {
-        isProcessing = true
-
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-            videoTitle = "Mock Video Title - \(youtubeURL.suffix(10))"
-            videoChannel = "Sample Channel"
-            videoDuration = "15:42"
-            videoDescription = "This is a mock description for the video. In a real implementation, this would contain the actual video description fetched from YouTube API."
-            showMetadata = true
-            isProcessing = false
-        }
-    }
-
-    private func downloadVideo() {
-        videoStore.addVideo(url: youtubeURL)
-        resetForm()
-    }
-
-    private func resetForm() {
-        youtubeURL = ""
-        showMetadata = false
-        videoTitle = ""
-        videoChannel = ""
-        videoDuration = ""
-        videoDescription = ""
+        .animation(.easeInOut, value: viewModel.currentVideo.showMetadata)
     }
 }
 
 #Preview {
-    AddNewVideoView(videoStore: VideoStore())
+    AddNewVideoView()
+        .environmentObject(TransCubeViewModel())
         .frame(width: 800, height: 600)
 }

@@ -9,13 +9,103 @@ import Combine
 import Foundation
 import SwiftUI
 
+// MARK: - Current Video Being Added
+
+struct CurrentVideoMetadata {
+    var url: String = ""
+    var title: String = ""
+    var channel: String = ""
+    var duration: String = ""
+    var description: String = ""
+    var isProcessing: Bool = false
+    var showMetadata: Bool = false
+
+    mutating func reset() {
+        url = ""
+        title = ""
+        channel = ""
+        duration = ""
+        description = ""
+        isProcessing = false
+        showMetadata = false
+    }
+}
+
 class TransCubeViewModel: ObservableObject {
     @Published var store: VideoStore
     @Published var selectedItem: NavigationItem?
 
+    // Search state (unified for both sidebar and video list)
+    @Published var searchText = ""
+
+    // UI states
+    @Published var isChannelsExpanded = true
+    @Published var viewMode: ViewMode = .grid
+
+    // Current video being added
+    @Published var currentVideo = CurrentVideoMetadata()
+
     init() {
         store = VideoStore()
         loadMockData()
+    }
+
+    // MARK: - Computed Properties
+
+    var allChannels: [String] {
+        store.allChannels
+    }
+
+    var allVideosCount: Int {
+        store.videos.count
+    }
+
+    func videosForChannel(_ channel: String) -> [Video] {
+        store.videosForChannel(channel)
+    }
+
+    func videoCountForChannel(_ channel: String) -> Int {
+        store.videosForChannel(channel).count
+    }
+
+    // MARK: - Video List Logic
+
+    func filteredVideos(for channel: String?) -> [Video] {
+        let channelVideos = channel == nil ? store.videos : store.videosForChannel(channel!)
+
+        if searchText.isEmpty {
+            return channelVideos
+        }
+        return channelVideos.filter { video in
+            video.title.localizedCaseInsensitiveContains(searchText) ||
+                video.channel.localizedCaseInsensitiveContains(searchText)
+        }
+    }
+
+    // MARK: - Add Video Logic
+
+    func fetchVideoMetadata() {
+        currentVideo.isProcessing = true
+
+        // Simulate API call
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
+            guard let self else { return }
+            currentVideo.title = "Mock Video Title - \(currentVideo.url.suffix(10))"
+            currentVideo.channel = "Sample Channel"
+            currentVideo.duration = "15:42"
+            currentVideo.description = "This is a mock description for the video. In a real implementation, this would contain the actual video description fetched from YouTube API."
+            currentVideo.showMetadata = true
+            currentVideo.isProcessing = false
+        }
+    }
+
+    func downloadVideo() {
+        store.addVideo(url: currentVideo.url)
+        resetAddVideoForm()
+    }
+
+    func resetAddVideoForm() {
+        currentVideo.reset()
     }
 
     private func loadMockData() {

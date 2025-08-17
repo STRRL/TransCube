@@ -8,10 +8,7 @@
 import SwiftUI
 
 struct SidebarView: View {
-    @Binding var selectedItem: NavigationItem?
-    @ObservedObject var videoStore: VideoStore
-    @State private var searchText = ""
-    @State private var isChannelsExpanded = true
+    @EnvironmentObject var viewModel: TransCubeViewModel
 
     var body: some View {
         VStack(spacing: 0) {
@@ -20,7 +17,7 @@ struct SidebarView: View {
                     .foregroundColor(.secondary)
                     .font(.system(size: 14))
 
-                TextField("Search", text: $searchText)
+                TextField("Search", text: $viewModel.searchText)
                     .textFieldStyle(.plain)
             }
             .padding(.horizontal, 8)
@@ -33,10 +30,10 @@ struct SidebarView: View {
             )
             .padding(12)
 
-            List(selection: $selectedItem) {
+            List(selection: $viewModel.selectedItem) {
                 Section {
                     Button(action: {
-                        selectedItem = .addNew
+                        viewModel.selectedItem = .addNew
                     }) {
                         Label("Add New Video", systemImage: "plus.circle.fill")
                             .font(.headline)
@@ -49,20 +46,20 @@ struct SidebarView: View {
                     HStack {
                         Text("All Videos")
                         Spacer()
-                        Text("\(videoStore.videos.count)")
+                        Text("\(viewModel.allVideosCount)")
                             .font(.caption)
                             .foregroundColor(.secondary)
                     }
                 }
                 .padding(.vertical, 2)
 
-                Section(isExpanded: $isChannelsExpanded) {
-                    ForEach(videoStore.allChannels, id: \.self) { channel in
+                Section(isExpanded: $viewModel.isChannelsExpanded) {
+                    ForEach(viewModel.allChannels, id: \.self) { channel in
                         NavigationLink(value: NavigationItem.channel(channel)) {
                             HStack {
                                 Text(channel)
                                 Spacer()
-                                Text("\(videoStore.videosForChannel(channel).count)")
+                                Text("\(viewModel.videoCountForChannel(channel))")
                                     .font(.caption)
                                     .foregroundColor(.secondary)
                             }
@@ -81,10 +78,8 @@ struct SidebarView: View {
 
 #Preview {
     NavigationSplitView {
-        SidebarView(
-            selectedItem: .constant(.allVideos),
-            videoStore: VideoStore(),
-        )
+        SidebarView()
+            .environmentObject(TransCubeViewModel())
     } detail: {
         Text("Select a video")
     }

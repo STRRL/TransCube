@@ -8,21 +8,20 @@
 import SwiftUI
 
 struct DetailView: View {
-    @Binding var selectedItem: NavigationItem?
-    @ObservedObject var videoStore: VideoStore
+    @EnvironmentObject var viewModel: TransCubeViewModel
 
     var body: some View {
         Group {
-            if let selectedItem {
+            if let selectedItem = viewModel.selectedItem {
                 switch selectedItem {
                 case .addNew:
-                    AddNewVideoView(videoStore: videoStore)
+                    AddNewVideoView()
                 case .allVideos:
-                    VideoListView(channel: nil, videoStore: videoStore, selectedItem: $selectedItem)
+                    VideoListView(channel: nil)
                 case let .channel(channelName):
-                    VideoListView(channel: channelName, videoStore: videoStore, selectedItem: $selectedItem)
+                    VideoListView(channel: channelName)
                 case let .video(video):
-                    VideoDetailView(video: video, selectedItem: $selectedItem, videoStore: videoStore)
+                    VideoDetailView(video: video)
                 }
             } else {
                 EmptyStateView()
@@ -32,6 +31,7 @@ struct DetailView: View {
 }
 
 #Preview {
-    DetailView(selectedItem: .constant(nil), videoStore: VideoStore())
+    DetailView()
+        .environmentObject(TransCubeViewModel())
         .frame(width: 800, height: 600)
 }

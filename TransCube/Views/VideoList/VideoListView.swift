@@ -9,37 +9,26 @@ import SwiftUI
 
 struct VideoListView: View {
     let channel: String?
-    @ObservedObject var videoStore: VideoStore
-    @Binding var selectedItem: NavigationItem?
-    @State private var searchText = ""
-    @State private var viewMode: ViewMode = .grid
+    @EnvironmentObject var viewModel: TransCubeViewModel
 
     var displayTitle: String {
         channel ?? "All Videos"
     }
 
     var filteredVideos: [Video] {
-        let channelVideos = channel == nil ? videoStore.videos : videoStore.videosForChannel(channel!)
-
-        if searchText.isEmpty {
-            return channelVideos
-        }
-        return channelVideos.filter { video in
-            video.title.localizedCaseInsensitiveContains(searchText) ||
-                video.channel.localizedCaseInsensitiveContains(searchText)
-        }
+        viewModel.filteredVideos(for: channel)
     }
 
     var body: some View {
         Group {
             if filteredVideos.isEmpty {
-                VideoEmptyStateView(searchText: searchText)
+                VideoEmptyStateView(searchText: viewModel.searchText)
             } else {
-                if viewMode == .grid {
-                    VideoGridView(videos: filteredVideos, selectedItem: $selectedItem)
+                if viewModel.viewMode == .grid {
+                    VideoGridView(videos: filteredVideos, selectedItem: $viewModel.selectedItem)
                 } else {
                     ScrollView {
-                        VideoListLayoutView(videos: filteredVideos, selectedItem: $selectedItem)
+                        VideoListLayoutView(videos: filteredVideos, selectedItem: $viewModel.selectedItem)
                     }
                 }
             }
@@ -49,7 +38,7 @@ struct VideoListView: View {
             ToolbarSpacer(.flexible)
 
             ToolbarItem {
-                Picker("View Mode", selection: $viewMode) {
+                Picker("View Mode", selection: $viewModel.viewMode) {
                     ForEach(ViewMode.allCases, id: \.self) { mode in
                         Image(systemName: mode.icon)
                             .tag(mode)
@@ -62,6 +51,7 @@ struct VideoListView: View {
 }
 
 #Preview {
-    VideoListView(channel: nil, videoStore: VideoStore(), selectedItem: .constant(.allVideos))
+    VideoListView(channel: nil)
+        .environmentObject(TransCubeViewModel())
         .frame(width: 900, height: 700)
 }

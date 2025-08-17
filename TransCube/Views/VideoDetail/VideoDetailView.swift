@@ -9,15 +9,13 @@ import SwiftUI
 
 struct VideoDetailView: View {
     let video: Video
-    @Binding var selectedItem: NavigationItem?
-    @ObservedObject var videoStore: VideoStore
+    @EnvironmentObject var viewModel: TransCubeViewModel
     @State private var selectedTab: DetailTab = .about
     @State private var isPlaying = false
     @State private var currentTime: Double = 0
     @State private var totalTime: Double = 100
     @State private var isBookmarked = false
     @State private var isInspectorVisible = false
-    @EnvironmentObject var viewModel: TransCubeViewModel
 
     var body: some View {
         ScrollView {
@@ -49,7 +47,7 @@ struct VideoDetailView: View {
             ToolbarSpacer()
             ToolbarItem(placement: .navigation) {
                 Button(action: {
-                    selectedItem = .channel(video.channel)
+                    viewModel.selectedItem = .channel(video.channel)
                 }) {
                     Image(systemName: "chevron.left")
                 }
@@ -89,7 +87,7 @@ struct VideoDetailView: View {
         transcript: "Sample transcript",
         summary: "Sample summary",
     )
-    return VideoDetailView(video: video, selectedItem: .constant(.video(video)), videoStore: viewModel.store)
+    return VideoDetailView(video: video)
         .environmentObject(viewModel)
         .frame(width: 900, height: 800)
 }

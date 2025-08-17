@@ -46,10 +46,17 @@ make install-deps     # Install swiftformat via Homebrew
 
 ### ViewModel Layer
 **TransCubeViewModel.swift**
-- `TransCubeViewModel`: Central ViewModel containing `VideoStore` and `selectedItem`
+- `TransCubeViewModel`: Central ViewModel managing all application state
+  - `store: VideoStore` - Video data management
+  - `selectedItem: NavigationItem?` - Navigation state
+  - `searchText: String` - Unified search state for sidebar and video list
+  - `currentVideo: CurrentVideoMetadata` - State for video being added
+  - UI states: `isChannelsExpanded`, `viewMode`
+- `CurrentVideoMetadata`: Structured type for add video form data
+- All data logic extracted from Views into ViewModel
 - Mock data initialization in ViewModel's `loadMockData()` method
-- Injected as `@EnvironmentObject` from ContentView to all child views
-- **IMPORTANT**: When updating Views or ViewModels, both must be synchronized to maintain consistency
+- Injected as `@EnvironmentObject` to all child views
+- **IMPORTANT**: Views should only contain UI logic; all data operations go through ViewModel
 
 ### Navigation System
 **NavigationItem enum** defines all navigation states:
@@ -70,13 +77,16 @@ make install-deps     # Install swiftformat via Homebrew
 - `AddNewVideoView` → Modal for adding videos
 
 ### State Management
+- **MVVM Pattern**: Clean separation between Views and business logic
 - **Central ViewModel**: `TransCubeViewModel` as `@StateObject` in ContentView
-- **Environment Injection**: ViewModel injected via `.environmentObject(viewModel)`
-- **Dual Access Pattern**: 
-  - VideoStore still passed explicitly as `@ObservedObject` for compatibility
-  - ViewModel available via `@EnvironmentObject` for direct access
-- **Navigation State**: `selectedItem: NavigationItem?` managed in ViewModel
-- **Local UI State**: `@State` for search, view modes, expansion states
+- **Environment Injection**: ViewModel passed to all views via `.environmentObject()`
+- **View Access**: All views use `@EnvironmentObject var viewModel: TransCubeViewModel`
+- **State Categories**:
+  - Navigation: `selectedItem` in ViewModel
+  - Search: Unified `searchText` in ViewModel
+  - UI Configuration: `viewMode`, `isChannelsExpanded` in ViewModel
+  - Form Data: `currentVideo` structure for add video workflow
+  - Local UI: `@State` only for view-specific ephemeral state
 
 ### UI Patterns
 - **Collapsible sections**: "By Channel" with chevron indicators
