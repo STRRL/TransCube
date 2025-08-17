@@ -16,7 +16,7 @@ struct VideoDetailView: View {
     @State private var currentTime: Double = 0
     @State private var totalTime: Double = 100
     @State private var isBookmarked = false
-    @State private var isInspectorVisible = true
+    @State private var isInspectorVisible = false
     @EnvironmentObject var viewModel: TransCubeViewModel
 
     var body: some View {
@@ -72,17 +72,6 @@ struct VideoDetailView: View {
                     Image(systemName: "square.and.arrow.up")
                 }
                 .help("Share")
-            }
-
-            ToolbarItem(placement: .primaryAction) {
-                Button(action: {
-                    withAnimation {
-                        isInspectorVisible.toggle()
-                    }
-                }) {
-                    Image(systemName: "sidebar.right")
-                }
-                .help(isInspectorVisible ? "Hide Inspector" : "Show Inspector")
             }
         }
     }
