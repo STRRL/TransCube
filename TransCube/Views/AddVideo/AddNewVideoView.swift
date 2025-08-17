@@ -34,6 +34,10 @@ struct AddNewVideoView: View {
                         insertion: .move(edge: .top).combined(with: .opacity),
                         removal: .opacity,
                     ))
+                } else if !viewModel.currentVideo.isProcessing {
+                    // Show popular videos when not processing and no metadata
+                    PopularVideosSection()
+                        .transition(.opacity)
                 }
 
                 Spacer()

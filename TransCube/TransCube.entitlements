@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- App Sandbox disabled to allow execution of homebrew binaries -->
+    <key>com.apple.security.app-sandbox</key>
+    <false/>
+    
+    <!-- Allow outgoing network connections for yt-dlp -->
+    <key>com.apple.security.network.client</key>
+    <true/>
+    
+    <!-- Allow file access for workspace management -->
+    <key>com.apple.security.files.user-selected.read-write</key>
+    <true/>
+</dict>
+</plist>

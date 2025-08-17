@@ -9,6 +9,11 @@ import SwiftUI
 
 @main
 struct TransCubeApp: App {
+    init() {
+        // Check dependencies on app launch
+        DependencyChecker.checkOnLaunch()
+    }
+
     var body: some Scene {
         WindowGroup {
             ContentView()

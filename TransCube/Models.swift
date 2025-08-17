@@ -8,6 +8,23 @@
 import Combine
 import Foundation
 
+// MARK: - Processing Status
+
+enum ProcessingStatus: Equatable {
+    case notStarted
+    case inProgress(progress: Double)
+    case completed
+    case failed(error: NSError)
+}
+
+struct DownloadProgress: Equatable {
+    var percentage: Double = 0.0
+    var speed: String = ""
+    var timeRemaining: String?
+    var downloadedSize: String = ""
+    var totalSize: String = ""
+}
+
 struct Video: Identifiable {
     let id: UUID
     let title: String
@@ -16,8 +33,24 @@ struct Video: Identifiable {
     let thumbnailURL: String
     let videoURL: String
     let addedDate: Date
-    let transcript: String
+    var transcript: String
     let summary: String
+
+    // YouTube metadata
+    var youtubeVideoId: String?
+    var youtubeMetadata: [String: Any]?
+
+    // File references
+    var videoFilename: String?
+    var audioFilename: String?
+    var transcriptFilename: String?
+    var folderName: String?
+
+    // Processing status (needs to be mutable for updates)
+    var downloadStatus: ProcessingStatus = .notStarted
+    var transcriptionStatus: ProcessingStatus = .notStarted
+    var transcriptionLanguage: String?
+    var downloadProgress: DownloadProgress = .init()
 
     init(
         id: UUID = UUID(),
@@ -29,6 +62,16 @@ struct Video: Identifiable {
         addedDate: Date = Date(),
         transcript: String = "",
         summary: String = "",
+        youtubeVideoId: String? = nil,
+        youtubeMetadata: [String: Any]? = nil,
+        videoFilename: String? = nil,
+        audioFilename: String? = nil,
+        transcriptFilename: String? = nil,
+        folderName: String? = nil,
+        downloadStatus: ProcessingStatus = .notStarted,
+        transcriptionStatus: ProcessingStatus = .notStarted,
+        transcriptionLanguage: String? = nil,
+        downloadProgress: DownloadProgress = DownloadProgress(),
     ) {
         self.id = id
         self.title = title
@@ -39,6 +82,16 @@ struct Video: Identifiable {
         self.addedDate = addedDate
         self.transcript = transcript
         self.summary = summary
+        self.youtubeVideoId = youtubeVideoId
+        self.youtubeMetadata = youtubeMetadata
+        self.videoFilename = videoFilename
+        self.audioFilename = audioFilename
+        self.transcriptFilename = transcriptFilename
+        self.folderName = folderName
+        self.downloadStatus = downloadStatus
+        self.transcriptionStatus = transcriptionStatus
+        self.transcriptionLanguage = transcriptionLanguage
+        self.downloadProgress = downloadProgress
     }
 }
 

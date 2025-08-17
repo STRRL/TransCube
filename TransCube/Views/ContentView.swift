@@ -12,14 +12,19 @@ struct ContentView: View {
     @State private var columnVisibility = NavigationSplitViewVisibility.all
 
     var body: some View {
-        NavigationSplitView(columnVisibility: $columnVisibility) {
-            SidebarView()
+        if !viewModel.hasWorkspaceSetup {
+            EmptyWorkspaceView()
                 .environmentObject(viewModel)
-        } detail: {
-            DetailView()
-                .environmentObject(viewModel)
+        } else {
+            NavigationSplitView(columnVisibility: $columnVisibility) {
+                SidebarView()
+                    .environmentObject(viewModel)
+            } detail: {
+                DetailView()
+                    .environmentObject(viewModel)
+            }
+            .navigationSplitViewStyle(.balanced)
         }
-        .navigationSplitViewStyle(.balanced)
     }
 }
 
