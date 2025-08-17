@@ -19,7 +19,9 @@ struct TranscriptParagraph: View {
                 .monospacedDigit()
                 .foregroundColor(.blue)
                 .frame(width: 50)
-                .onTapGesture {}
+                .onTapGesture {
+                    // TODO: Implement timestamp navigation
+                }
 
             Text(text)
                 .font(.body)

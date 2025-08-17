@@ -11,10 +11,6 @@ struct VideoListView: View {
     let channel: String?
     @EnvironmentObject var viewModel: TransCubeViewModel
 
-    var displayTitle: String {
-        channel ?? "All Videos"
-    }
-
     var filteredVideos: [Video] {
         viewModel.filteredVideos(for: channel)
     }

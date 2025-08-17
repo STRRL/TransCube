@@ -7,7 +7,6 @@
 
 import Combine
 import Foundation
-import SwiftUI
 
 struct Video: Identifiable {
     let id: UUID
@@ -45,7 +44,6 @@ struct Video: Identifiable {
 
 class VideoStore: ObservableObject {
     @Published var videos: [Video] = []
-    @Published var selectedVideo: Video?
 
     init() {
         // Initialize empty, mock data will be loaded from ViewModel
@@ -75,15 +73,5 @@ class VideoStore: ObservableObject {
             summary: "Mock summary for the newly added video.",
         )
         videos.append(newVideo)
-    }
-
-    func updateVideo(_ video: Video) {
-        if let index = videos.firstIndex(where: { $0.id == video.id }) {
-            videos[index] = video
-        }
-    }
-
-    func deleteVideo(_ video: Video) {
-        videos.removeAll { $0.id == video.id }
     }
 }

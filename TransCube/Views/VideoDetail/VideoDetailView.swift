@@ -15,7 +15,6 @@ struct VideoDetailView: View {
     @State private var currentTime: Double = 0
     @State private var totalTime: Double = 100
     @State private var isBookmarked = false
-    @State private var isInspectorVisible = false
 
     var body: some View {
         ScrollView {
@@ -38,11 +37,6 @@ struct VideoDetailView: View {
             }
         }
         .background(Color(NSColor.windowBackgroundColor))
-        .inspector(isPresented: $isInspectorVisible) {
-            InspectorView()
-                .environmentObject(viewModel)
-                .inspectorColumnWidth(min: 200, ideal: 300, max: 400)
-        }
         .toolbar {
             ToolbarSpacer()
             ToolbarItem(placement: .navigation) {
